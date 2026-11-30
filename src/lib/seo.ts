@@ -79,20 +79,21 @@ export function useSeo(config: SeoConfig): void {
         '@type': ['TravelAgency', 'LocalBusiness'],
         name: 'Dolphin Viagens, Turismo e Serviços',
         url: origin,
-        telephone: '+258 84 320 4500',
-        email: 'reservas@dolphinviagens.co.mz',
+        logo: `${origin}/assets/aistudio/dolphin-logo-transparente_2914a623.png`,
+        telephone: '+258 844418992',
+        email: 'reservas@dolphin.co.mz',
         priceRange: '$$',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Av. 24 de Julho, nº 1450, Baixa',
+          streetAddress: 'Av. da Marginal nº 3487, CoworkLab Business Center, 3º andar',
           addressLocality: 'Maputo',
           addressRegion: 'Maputo Cidade',
           addressCountry: 'MZ',
         },
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: -25.9692,
-          longitude: 32.5732,
+          latitude: -25.9553,
+          longitude: 32.6008,
         },
         openingHoursSpecification: [
           {

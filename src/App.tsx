@@ -4,6 +4,7 @@ import FloatingConversion from './components/FloatingConversion';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import type {QuotePrefill} from './components/QuoteForm';
+import {LanguageProvider} from './lib/i18n';
 import AboutPage from './pages/AboutPage';
 import BlogPage from './pages/BlogPage';
 import ContactPage from './pages/ContactPage';
@@ -38,7 +39,8 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
       <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-white text-[#0B1B2B]">
         {mapsQuotaExceeded && (
@@ -83,6 +85,7 @@ export default function App() {
           prefill={quotePrefill}
         />
       </div>
-    </BrowserRouter>
+      </BrowserRouter>
+    </LanguageProvider>
   );
 }

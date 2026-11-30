@@ -7,6 +7,7 @@ import {
   buildWhatsAppUrl,
   formatMzn,
 } from '../data/travelData';
+import {useLanguage} from '../lib/i18n';
 import {trackEvent} from '../lib/tracking';
 import type {QuotePrefill} from './QuoteForm';
 
@@ -15,6 +16,7 @@ interface FlightSearchEngineProps {
 }
 
 export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngineProps) {
+  const {t} = useLanguage();
   const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
   const [originCode, setOriginCode] = useState('MPM');
   const [destinationCode, setDestinationCode] = useState('LIS');
@@ -51,13 +53,18 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
         category: isDom ? ('nacional' as const) : ('internacional' as const),
         airlines: isDom ? ['LAM', 'Airlink'] : ['Qatar Airways', 'Ethiopian Airlines', 'TAP Air Portugal'],
         duration: isDom ? '1h 45m' : '11h 20m',
-        frequency: 'Conexões diárias disponíveis',
+        frequency: t('Conexões diárias disponíveis', 'Daily connections available'),
         startingPriceMzn: Math.round(basePrice * multiplier),
-        baggageIncluded: isDom ? '23 kg porão + 7 kg cabine' : '2x 23 kg porão + 8 kg cabine',
-        highlightNote: 'Tarifa estimada em tempo real — peça cotação exata garantida',
+        baggageIncluded: isDom
+          ? t('23 kg porão + 7 kg cabine', '23 kg checked + 7 kg cabin')
+          : t('2x 23 kg porão + 8 kg cabine', '2x 23 kg checked + 8 kg cabin'),
+        highlightNote: t(
+          'Tarifa estimada em tempo real — peça cotação exata garantida',
+          'Real-time estimated fare — request an exact guaranteed quote',
+        ),
       },
     ];
-  }, [allRoutes, originCode, destinationCode, cabinClass]);
+  }, [allRoutes, originCode, destinationCode, cabinClass, t]);
 
   function handleSwap() {
     setOriginCode(destinationCode);
@@ -85,7 +92,6 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-5 sm:p-6 text-[#0B1B2B]"
       >
-        {/* Trip type segmented control */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-100">
           <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg">
             <button
@@ -97,7 +103,7 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
                   : 'text-slate-600 hover:text-[#0B1B2B]'
               }`}
             >
-              Ida e Volta
+              {t('Ida e Volta', 'Round Trip')}
             </button>
             <button
               type="button"
@@ -108,21 +114,22 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
                   : 'text-slate-600 hover:text-[#0B1B2B]'
               }`}
             >
-              Só Ida
+              {t('Só Ida', 'One Way')}
             </button>
           </div>
 
           <span className="text-xs text-slate-500">
-            Emissão imediata · Melhor tarifa garantida em MZN ou USD
+            {t(
+              'Emissão imediata · Melhor tarifa garantida em MZN ou USD',
+              'Instant ticketing · Best guaranteed fare in MZN or USD',
+            )}
           </span>
         </div>
 
-        {/* Integrated Flight Search Fields */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-          {/* Origem */}
           <div className="lg:col-span-3">
             <label htmlFor="fs-origin" className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Origem
+              {t('Origem', 'Origin')}
             </label>
             <div className="relative">
               <Plane className="w-4 h-4 text-[#14A8FF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -141,24 +148,23 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
             </div>
           </div>
 
-          {/* Swap + Destino */}
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="fs-dest" className="block text-xs font-semibold text-slate-600">
-                Destino
+                {t('Destino', 'Destination')}
               </label>
               <button
                 type="button"
                 onClick={handleSwap}
-                aria-label="Inverter origem e destino"
+                aria-label={t('Inverter origem e destino', 'Swap origin and destination')}
                 className="text-xs font-medium text-[#14A8FF] hover:text-[#0B84D1] inline-flex items-center gap-1 cursor-pointer"
               >
                 <ArrowRightLeft className="w-3 h-3" />
-                Inverter
+                {t('Inverter', 'Swap')}
               </button>
             </div>
             <div className="relative">
-              <Plane className="w-4 h-4 text-[#428386] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Plane className="w-4 h-4 text-[#14A8FF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 id="fs-dest"
                 value={destinationCode}
@@ -174,10 +180,9 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
             </div>
           </div>
 
-          {/* Ida */}
           <div className={tripType === 'roundtrip' ? 'lg:col-span-2' : 'lg:col-span-3'}>
             <label htmlFor="fs-dep" className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Ida
+              {t('Ida', 'Departure')}
             </label>
             <div className="relative">
               <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -191,11 +196,10 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
             </div>
           </div>
 
-          {/* Volta */}
           {tripType === 'roundtrip' && (
             <div className="lg:col-span-2">
               <label htmlFor="fs-ret" className="block text-xs font-semibold text-slate-600 mb-1.5">
-                Volta
+                {t('Volta', 'Return')}
               </label>
               <div className="relative">
                 <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -210,10 +214,9 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
             </div>
           )}
 
-          {/* Passageiros e Classe */}
           <div className={tripType === 'roundtrip' ? 'lg:col-span-2' : 'lg:col-span-3'}>
             <label htmlFor="fs-pax" className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Passageiros & Classe
+              {t('Passageiros & Classe', 'Passengers & Class')}
             </label>
             <div className="grid grid-cols-2 gap-1.5">
               <div className="relative">
@@ -232,14 +235,14 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
                 </select>
               </div>
               <select
-                aria-label="Classe de voo"
+                aria-label={t('Classe de voo', 'Cabin class')}
                 value={cabinClass}
                 onChange={(e) => setCabinClass(e.target.value)}
                 className="w-full px-2 py-3 rounded-lg border border-slate-300 bg-white text-xs font-medium text-[#0B1B2B] focus:outline-none focus:border-[#14A8FF]"
               >
-                <option value="Económica">Econ.</option>
+                <option value="Económica">{t('Econ.', 'Econ.')}</option>
                 <option value="Económica Premium">Prem.</option>
-                <option value="Executiva">Exec.</option>
+                <option value="Executiva">{t('Exec.', 'Bus.')}</option>
               </select>
             </div>
           </div>
@@ -247,20 +250,25 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
 
         <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <p className="text-xs text-slate-500">
-            Rota selecionada: <strong className="text-[#0B1B2B]">{originLabel?.city} ({originCode})</strong> →{' '}
-            <strong className="text-[#0B1B2B]">{destLabel?.city} ({destinationCode})</strong>
+            {t('Rota selecionada:', 'Selected route:')}{' '}
+            <strong className="text-[#0B1B2B]">
+              {originLabel?.city} ({originCode})
+            </strong>{' '}
+            →{' '}
+            <strong className="text-[#0B1B2B]">
+              {destLabel?.city} ({destinationCode})
+            </strong>
           </p>
           <button
             type="submit"
             className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             <Search className="w-4 h-4" />
-            Pesquisar Voos
+            {t('Pesquisar Voos', 'Search Flights')}
           </button>
         </div>
       </form>
 
-      {/* Search Results Drawer */}
       {hasSearched && (
         <div
           aria-live="polite"
@@ -269,11 +277,15 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-bold text-[#0B1B2B]">
-                Resultados Estimados: {originLabel?.city} ({originCode}) → {destLabel?.city} ({destinationCode})
+                {t('Resultados Estimados:', 'Estimated Results:')} {originLabel?.city} ({originCode}) →{' '}
+                {destLabel?.city} ({destinationCode})
               </h3>
               <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                {tripType === 'roundtrip' ? `Ida ${departureDate} · Volta ${returnDate}` : `Só ida ${departureDate}`} ·{' '}
-                {passengers} {passengers === 1 ? 'passageiro' : 'passageiros'} · {cabinClass}
+                {tripType === 'roundtrip'
+                  ? `${t('Ida', 'Depart')} ${departureDate} · ${t('Volta', 'Return')} ${returnDate}`
+                  : `${t('Só ida', 'One way')} ${departureDate}`}{' '}
+                · {passengers} {passengers === 1 ? t('passageiro', 'passenger') : t('passageiros', 'passengers')} ·{' '}
+                {cabinClass}
               </p>
             </div>
             <button
@@ -281,7 +293,7 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
               onClick={() => setHasSearched(false)}
               className="text-xs font-medium text-slate-500 hover:text-[#0B1B2B] self-start sm:self-center cursor-pointer"
             >
-              Limpar resultados
+              {t('Limpar resultados', 'Clear results')}
             </button>
           </div>
 
@@ -308,20 +320,22 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
                       <span>{route.airlines.join(' / ')}</span>
                     </div>
                     <div className="text-xs text-slate-600 flex flex-wrap items-center gap-2">
-                      <span className="tabular-nums">Duração média: {route.duration}</span>
+                      <span className="tabular-nums">
+                        {t('Duração média:', 'Avg duration:')} {route.duration}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span>{route.baggageIncluded}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="text-[#428386] font-medium">{route.frequency}</span>
+                      <span className="text-[#14A8FF] font-medium">{route.frequency}</span>
                     </div>
                     <p className="text-xs text-slate-500">{route.highlightNote}</p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
                     <div className="text-left sm:text-right">
-                      <div className="text-xs text-slate-500">Tarifa estimada total</div>
+                      <div className="text-xs text-slate-500">{t('Tarifa estimada total', 'Estimated total fare')}</div>
                       <div className="text-lg font-bold text-[#0B1B2B] tabular-nums">
-                        Desde {formatMzn(totalEstimated)}
+                        {t('Desde', 'From')} {formatMzn(totalEstimated)}
                       </div>
                     </div>
                     <button
@@ -338,16 +352,19 @@ export default function FlightSearchEngine({onSelectForQuote}: FlightSearchEngin
                       }
                       className="px-4 py-2.5 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      Bloquear Tarifa / Cotar
+                      {t('Bloquear Tarifa / Cotar', 'Hold Fare / Quote')}
                     </button>
                     <a
                       href={buildWhatsAppUrl(
-                        `Olá Dolphin Viagens! Pesquisei voo ${originCode} → ${destinationCode} para ${departureDate}${tripType === 'roundtrip' ? ` a ${returnDate}` : ''}, ${passengers} pax (${cabinClass}). Gostaria de confirmar a melhor tarifa.`,
+                        t(
+                          `Olá Dolphin Viagens! Pesquisei voo ${originCode} → ${destinationCode} para ${departureDate}${tripType === 'roundtrip' ? ` a ${returnDate}` : ''}, ${passengers} pax (${cabinClass}). Gostaria de confirmar a melhor tarifa.`,
+                          `Hello Dolphin Viagens! I searched for flight ${originCode} → ${destinationCode} on ${departureDate}${tripType === 'roundtrip' ? ` to ${returnDate}` : ''}, ${passengers} pax (${cabinClass}). Please confirm the best available fare.`,
+                        ),
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackEvent('whatsapp_click', {source: 'flight_search_result'})}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#428386] text-[#428386] hover:bg-[#428386] hover:text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#14A8FF] text-[#14A8FF] hover:bg-[#14A8FF] hover:text-white text-xs font-semibold transition-colors whitespace-nowrap"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       WhatsApp

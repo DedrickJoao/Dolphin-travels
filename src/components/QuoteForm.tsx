@@ -1,6 +1,7 @@
 import {CheckCircle2, MessageCircle, Send} from 'lucide-react';
 import {FormEvent, useEffect, useState} from 'react';
 import {AIRPORTS, buildWhatsAppUrl} from '../data/travelData';
+import {useLanguage} from '../lib/i18n';
 import {trackEvent, trackGoogleAdsConversion} from '../lib/tracking';
 
 export interface QuotePrefill {
@@ -25,11 +26,12 @@ interface QuoteFormProps {
 export default function QuoteForm({
   prefill,
   source = 'website_form',
-  title = 'Pedir Cotação Personalizada',
-  subtitle = 'Receba as melhores opções de voos e tarifas disponíveis em até 15 minutos.',
+  title,
+  subtitle,
   compact = false,
   onSuccessClose,
 }: QuoteFormProps) {
+  const {t} = useLanguage();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -57,11 +59,11 @@ export default function QuoteForm({
     e.preventDefault();
     setError('');
     if (name.trim().length < 2) {
-      setError('Por favor, indique o seu nome completo.');
+      setError(t('Por favor, indique o seu nome completo.', 'Please enter your full name.'));
       return;
     }
     if (phone.trim().length < 6 && !email.includes('@')) {
-      setError('Indique um número de telefone/WhatsApp ou e-mail válido.');
+      setError(t('Indique um número de telefone/WhatsApp ou e-mail válido.', 'Please provide a valid phone/WhatsApp number or email.'));
       return;
     }
 
@@ -87,28 +89,35 @@ export default function QuoteForm({
       });
       const data = (await res.json()) as {reference?: string; error?: string};
       if (!res.ok) {
-        setError(data.error || 'Não foi possível enviar o pedido. Verifique os dados.');
+        setError(data.error || t('Não foi possível enviar o pedido. Verifique os dados.', 'Could not submit request. Please check your inputs.'));
         return;
       }
       setReference(data.reference || 'DV-2026-OK');
       trackGoogleAdsConversion(0, `${origin} -> ${destination}`);
     } catch {
-      setError('Sem ligação ao servidor. Utilize o WhatsApp para atendimento imediato.');
+      setError(t('Sem ligação ao servidor. Utilize o WhatsApp para atendimento imediato.', 'Connection error. Please use WhatsApp for immediate support.'));
     } finally {
       setSubmitting(false);
     }
   }
 
   if (reference) {
-    const waText = `Olá Dolphin Viagens! Enviei o pedido de cotação ${reference} para ${prefill?.packageName || `${origin} → ${destination}`} (${passengers} passageiro(s), ${cabinClass}).`;
+    const waText = t(
+      `Olá Dolphin Viagens! Enviei o pedido de cotação ${reference} para ${prefill?.packageName || `${origin} → ${destination}`} (${passengers} passageiro(s), ${cabinClass}).`,
+      `Hello Dolphin Viagens! I submitted quote request ${reference} for ${prefill?.packageName || `${origin} → ${destination}`} (${passengers} passenger(s), ${cabinClass}).`,
+    );
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-[#428386]/10 text-[#428386] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-full bg-[#14A8FF]/10 text-[#14A8FF] flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-6 h-6" />
         </div>
-        <h3 className="text-xl font-bold text-[#0B1B2B]">Cotação Registada com Sucesso</h3>
+        <h3 className="text-xl font-bold text-[#0B1B2B]">
+          {t('Cotação Registada com Sucesso', 'Quote Request Confirmed')}
+        </h3>
         <p className="text-sm text-slate-600 max-w-md mx-auto">
-          A sua referência é <span className="font-semibold text-[#0B1B2B] tabular-nums">{reference}</span>. Um consultor da Dolphin Viagens responderá em até 15 minutos.
+          {t('A sua referência é', 'Your reference code is')}{' '}
+          <span className="font-semibold text-[#0B1B2B] tabular-nums">{reference}</span>.{' '}
+          {t('Um consultor da Dolphin Viagens responderá em até 15 minutos.', 'A Dolphin Viagens consultant will reply within 15 minutes.')}
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <a
@@ -116,10 +125,10 @@ export default function QuoteForm({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent('whatsapp_click', {source: 'quote_confirmation'})}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#428386] hover:bg-[#326669] text-white text-sm font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <MessageCircle className="w-4 h-4" />
-            Acelerar no WhatsApp
+            {t('Acelerar no WhatsApp', 'Continue on WhatsApp')}
           </a>
           <button
             type="button"
@@ -129,7 +138,7 @@ export default function QuoteForm({
             }}
             className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-medium transition-colors cursor-pointer"
           >
-            {onSuccessClose ? 'Fechar' : 'Novo Pedido'}
+            {onSuccessClose ? t('Fechar', 'Close') : t('Novo Pedido', 'New Request')}
           </button>
         </div>
       </div>
@@ -143,19 +152,27 @@ export default function QuoteForm({
       noValidate
     >
       <div>
-        <h3 className="text-xl font-bold text-[#0B1B2B]">{title}</h3>
-        <p className="text-sm text-slate-600 mt-1">{subtitle}</p>
+        <h3 className="text-xl font-bold text-[#0B1B2B]">
+          {title || t('Pedir Cotação Personalizada', 'Request Personalized Quote')}
+        </h3>
+        <p className="text-sm text-slate-600 mt-1">
+          {subtitle ||
+            t(
+              'Receba as melhores opções de voos e tarifas disponíveis em até 15 minutos.',
+              'Receive the best flight options and available fares within 15 minutes.',
+            )}
+        </p>
         {prefill?.packageName && (
-          <p className="mt-2 text-xs font-semibold text-[#428386]">
-            Pacote selecionado · {prefill.packageName}
+          <p className="mt-2 text-xs font-semibold text-[#14A8FF]">
+            {t('Pacote selecionado', 'Selected package')} · {prefill.packageName}
           </p>
         )}
       </div>
 
-      <div className={`grid grid-cols-1 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2'} gap-4`}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor={`q-name-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Nome Completo *
+            {t('Nome Completo *', 'Full Name *')}
           </label>
           <input
             id={`q-name-${source}`}
@@ -163,14 +180,14 @@ export default function QuoteForm({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex.: João Massingue"
+            placeholder={t('Ex.: João Massingue', 'e.g. John Smith')}
             className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#0B1B2B] focus:outline-none focus:border-[#14A8FF] focus:ring-2 focus:ring-[#14A8FF]/15"
           />
         </div>
 
         <div>
           <label htmlFor={`q-phone-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Telefone / WhatsApp *
+            {t('Telefone / WhatsApp *', 'Phone / WhatsApp *')}
           </label>
           <input
             id={`q-phone-${source}`}
@@ -178,14 +195,14 @@ export default function QuoteForm({
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+258 84 000 0000"
+            placeholder="+258 844418992"
             className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#0B1B2B] tabular-nums focus:outline-none focus:border-[#14A8FF] focus:ring-2 focus:ring-[#14A8FF]/15"
           />
         </div>
 
         <div>
           <label htmlFor={`q-email-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            E-mail
+            {t('E-mail', 'Email')}
           </label>
           <input
             id={`q-email-${source}`}
@@ -199,7 +216,7 @@ export default function QuoteForm({
 
         <div>
           <label htmlFor={`q-pax-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Passageiros & Classe
+            {t('Passageiros & Classe', 'Passengers & Cabin')}
           </label>
           <div className="grid grid-cols-2 gap-2">
             <select
@@ -210,20 +227,20 @@ export default function QuoteForm({
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <option key={n} value={n}>
-                  {n} {n === 1 ? 'Passageiro' : 'Passageiros'}
+                  {n} {n === 1 ? t('Passageiro', 'Passenger') : t('Passageiros', 'Passengers')}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Classe da cabine"
+              aria-label={t('Classe da cabine', 'Cabin class')}
               value={cabinClass}
               onChange={(e) => setCabinClass(e.target.value)}
               className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm text-[#0B1B2B] bg-white focus:outline-none focus:border-[#14A8FF]"
             >
-              <option value="Económica">Económica</option>
+              <option value="Económica">{t('Económica', 'Economy')}</option>
               <option value="Económica Premium">Premium</option>
-              <option value="Executiva">Executiva</option>
-              <option value="Primeira Classe">Primeira</option>
+              <option value="Executiva">{t('Executiva', 'Business')}</option>
+              <option value="Primeira Classe">{t('Primeira', 'First')}</option>
             </select>
           </div>
         </div>
@@ -232,7 +249,7 @@ export default function QuoteForm({
           <>
             <div>
               <label htmlFor={`q-origin-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Origem
+                {t('Origem', 'Origin')}
               </label>
               <input
                 id={`q-origin-${source}`}
@@ -250,7 +267,7 @@ export default function QuoteForm({
 
             <div>
               <label htmlFor={`q-dest-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Destino
+                {t('Destino', 'Destination')}
               </label>
               <input
                 id={`q-dest-${source}`}
@@ -270,7 +287,7 @@ export default function QuoteForm({
 
         <div>
           <label htmlFor={`q-dep-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Data de Ida
+            {t('Data de Ida', 'Departure Date')}
           </label>
           <input
             id={`q-dep-${source}`}
@@ -283,7 +300,7 @@ export default function QuoteForm({
 
         <div>
           <label htmlFor={`q-ret-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Data de Volta (opcional)
+            {t('Data de Volta (opcional)', 'Return Date (optional)')}
           </label>
           <input
             id={`q-ret-${source}`}
@@ -298,14 +315,20 @@ export default function QuoteForm({
       {!compact && (
         <div>
           <label htmlFor={`q-notes-${source}`} className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Preferências (bagagem extra, companhia aérea ou flexibilidade de datas)
+            {t(
+              'Preferências (bagagem extra, companhia aérea ou flexibilidade de datas)',
+              'Preferences (extra baggage, airline, or date flexibility)',
+            )}
           </label>
           <textarea
             id={`q-notes-${source}`}
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Ex.: Preciso de 2 malas de 23 kg ou flexibilidade de +/- 2 dias."
+            placeholder={t(
+              'Ex.: Preciso de 2 malas de 23 kg ou flexibilidade de +/- 2 dias.',
+              'e.g. Need 2x 23kg checked bags or +/- 2 days flexibility.',
+            )}
             className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#0B1B2B] focus:outline-none focus:border-[#14A8FF]"
           />
         </div>
@@ -324,19 +347,24 @@ export default function QuoteForm({
           className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
         >
           <Send className="w-4 h-4" />
-          {submitting ? 'A enviar pedido...' : 'Receber Cotação Gratuita'}
+          {submitting
+            ? t('A enviar pedido...', 'Sending request...')
+            : t('Receber Cotação Gratuita', 'Get Free Quote')}
         </button>
         <a
           href={buildWhatsAppUrl(
-            `Olá Dolphin Viagens! Gostaria de cotação para ${prefill?.packageName || `${origin} → ${destination}`} (${passengers} pax, ${cabinClass}).`,
+            t(
+              `Olá Dolphin Viagens! Gostaria de cotação para ${prefill?.packageName || `${origin} → ${destination}`} (${passengers} pax, ${cabinClass}).`,
+              `Hello Dolphin Viagens! I would like a quote for ${prefill?.packageName || `${origin} → ${destination}`} (${passengers} pax, ${cabinClass}).`,
+            ),
           )}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent('whatsapp_click', {source})}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#428386] text-[#428386] hover:bg-[#428386] hover:text-white text-sm font-semibold transition-colors whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#14A8FF] text-[#14A8FF] hover:bg-[#14A8FF] hover:text-white text-sm font-semibold transition-colors whitespace-nowrap"
         >
           <MessageCircle className="w-4 h-4" />
-          Cotar no WhatsApp
+          {t('Cotar no WhatsApp', 'Quote via WhatsApp')}
         </a>
       </div>
     </form>

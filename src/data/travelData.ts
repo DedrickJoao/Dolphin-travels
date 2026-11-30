@@ -10,14 +10,15 @@ export const IMAGES = {
 export const CONTACT_INFO = {
   brandName: 'Dolphin Viagens, Turismo e Serviços',
   shortName: 'Dolphin Viagens',
-  phoneDisplay: '+258 84 320 4500',
-  phoneHref: 'tel:+258843204500',
-  secondaryPhone: '+258 21 312 890',
-  whatsappNumber: '258843204500',
-  email: 'reservas@dolphinviagens.co.mz',
-  address: 'Av. 24 de Julho, nº 1450, Baixa · Maputo, Moçambique',
+  phoneDisplay: '+258 844418992',
+  phoneHref: 'tel:+258844418992',
+  whatsappNumber: '258844418992',
+  email: 'reservas@dolphin.co.mz',
+  address: 'Av. da Marginal nº 3487, CoworkLab Business Center, 3º andar · Maputo, Moçambique',
+  addressEn: 'Av. da Marginal nº 3487, CoworkLab Business Center, 3rd floor · Maputo, Mozambique',
   hours: 'Seg–Sex: 08h00–17h30 · Sáb: 08h30–13h00 · Emergências 24h',
-  coordinates: {lat: -25.9692, lng: 32.5732},
+  hoursEn: 'Mon–Fri: 08:00–17:30 · Sat: 08:30–13:00 · 24h Emergencies',
+  coordinates: {lat: -25.9553, lng: 32.6008},
 };
 
 export function buildWhatsAppUrl(message: string): string {

@@ -5,6 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import DestinationImage from '../components/DestinationImage';
 import QuoteForm from '../components/QuoteForm';
 import {BLOG_ARTICLES, type BlogArticle} from '../data/travelData';
+import {useLanguage} from '../lib/i18n';
 import {useSeo} from '../lib/seo';
 
 const BLOG_CATEGORIES: Array<'Todos' | BlogArticle['category']> = [
@@ -18,6 +19,7 @@ const BLOG_CATEGORIES: Array<'Todos' | BlogArticle['category']> = [
 ];
 
 export default function BlogPage() {
+  const {t} = useLanguage();
   const {slug} = useParams<{slug?: string}>();
   const [selectedCategory, setSelectedCategory] = useState<'Todos' | BlogArticle['category']>('Todos');
 
@@ -41,24 +43,23 @@ export default function BlogPage() {
             category: activeArticle.category,
           },
           breadcrumbs: [
-            {name: 'Início', url: '/'},
+            {name: t('Início', 'Home'), url: '/'},
             {name: 'Blog', url: '/blog'},
             {name: activeArticle.title, url: `/blog/${activeArticle.slug}`},
           ],
         }
       : {
-          title: 'Blog de Viagens, Vistos e Promoções Aéreas | Dolphin Viagens',
-          description:
+          title: t(
+            'Blog de Viagens, Vistos e Promoções Aéreas | Dolphin Viagens',
+            'Travel Blog, Visas & Flight Deals | Dolphin Viagens',
+          ),
+          description: t(
             'Guias práticos sobre voos baratos, turismo em Moçambique, requisitos de vistos, bagagem e promoções de passagens aéreas.',
+            'Practical guides on cheap flights, Mozambique tourism, visa requirements, baggage rules, and airfare deals.',
+          ),
           canonicalPath: '/blog',
-          keywords: [
-            'Blog Turismo Moçambique',
-            'Dicas de Viagem Maputo',
-            'Vistos Portugal Dubai Londres',
-            'Promoções de Voos',
-          ],
           breadcrumbs: [
-            {name: 'Início', url: '/'},
+            {name: t('Início', 'Home'), url: '/'},
             {name: 'Blog', url: '/blog'},
           ],
         },
@@ -69,6 +70,17 @@ export default function BlogPage() {
     return BLOG_ARTICLES.filter((a) => a.category === selectedCategory);
   }, [selectedCategory]);
 
+  function translateBlogCat(cat: 'Todos' | BlogArticle['category']) {
+    if (cat === 'Todos') return t('Todos', 'All');
+    if (cat === 'Voos') return t('Voos', 'Flights');
+    if (cat === 'Turismo') return t('Turismo', 'Tourism');
+    if (cat === 'Dicas de Viagem') return t('Dicas de Viagem', 'Travel Tips');
+    if (cat === 'Vistos') return t('Vistos', 'Visas');
+    if (cat === 'Promoções') return t('Promoções', 'Deals');
+    if (cat === 'Destinos') return t('Destinos', 'Destinations');
+    return cat;
+  }
+
   if (activeArticle) {
     return (
       <main className="bg-white">
@@ -77,13 +89,13 @@ export default function BlogPage() {
             <Breadcrumbs
               dark
               items={[
-                {name: 'Início', url: '/'},
+                {name: t('Início', 'Home'), url: '/'},
                 {name: 'Blog', url: '/blog'},
-                {name: activeArticle.category, url: '/blog'},
+                {name: translateBlogCat(activeArticle.category), url: '/blog'},
               ]}
             />
             <div className="text-xs text-[#14A8FF] font-semibold mb-3">
-              {activeArticle.category} <span aria-hidden="true">·</span> {activeArticle.publishedAt}{' '}
+              {translateBlogCat(activeArticle.category)} <span aria-hidden="true">·</span> {activeArticle.publishedAt}{' '}
               <span aria-hidden="true">·</span> {activeArticle.readTime}
             </div>
             <h1 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
@@ -113,7 +125,7 @@ export default function BlogPage() {
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#14A8FF] hover:text-[#0B84D1]"
             >
               <ArrowLeft className="w-4 h-4" />
-              Voltar para todos os artigos
+              {t('Voltar para todos os artigos', 'Back to all articles')}
             </Link>
           </div>
 
@@ -121,8 +133,11 @@ export default function BlogPage() {
             <QuoteForm
               compact
               source={`blog_${activeArticle.slug}`}
-              title="Precisa de ajuda para planear esta viagem?"
-              subtitle="Peça uma cotação personalizada aos nossos consultores em Maputo."
+              title={t('Precisa de ajuda para planear esta viagem?', 'Need help planning this trip?')}
+              subtitle={t(
+                'Peça uma cotação personalizada aos nossos consultores em Maputo.',
+                'Request a tailored quote from our Maputo travel consultants.',
+              )}
             />
           </div>
         </article>
@@ -137,22 +152,24 @@ export default function BlogPage() {
           <Breadcrumbs
             dark
             items={[
-              {name: 'Início', url: '/'},
+              {name: t('Início', 'Home'), url: '/'},
               {name: 'Blog', url: '/blog'},
             ]}
           />
           <div className="max-w-3xl space-y-4">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
-              Guias de Viagem, Vistos e Dicas de Voos
+              {t('Guias de Viagem, Vistos e Dicas de Voos', 'Travel Guides, Visas & Flight Tips')}
             </h1>
             <p className="text-base text-slate-300 leading-relaxed">
-              Conteúdo prático criado pela nossa equipa em Maputo para ajudar a poupar em passagens aéreas e preparar documentos sem imprevistos.
+              {t(
+                'Conteúdo prático criado pela nossa equipa em Maputo para ajudar a poupar em passagens aéreas e preparar documentos sem imprevistos.',
+                'Practical insights prepared by our Maputo team to help you save on airfares and prepare travel documents smoothly.',
+              )}
             </p>
           </div>
         </div>
       </section>
 
-      {/* Category Filter Tabs */}
       <section className="py-7 bg-slate-50 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-lg w-fit">
@@ -167,14 +184,13 @@ export default function BlogPage() {
                     : 'text-slate-600 hover:text-[#0B1B2B] hover:bg-slate-50'
                 }`}
               >
-                {category}
+                {translateBlogCat(category)}
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Articles Grid */}
       <section className="py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {filteredArticles.map((article) => (
@@ -191,7 +207,7 @@ export default function BlogPage() {
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
                   <div className="text-xs text-slate-500">
-                    <span className="font-semibold text-[#428386]">{article.category}</span>{' '}
+                    <span className="font-semibold text-[#14A8FF]">{translateBlogCat(article.category)}</span>{' '}
                     <span aria-hidden="true">·</span> {article.publishedAt}{' '}
                     <span aria-hidden="true">·</span> {article.readTime}
                   </div>
@@ -207,7 +223,7 @@ export default function BlogPage() {
                   to={`/blog/${article.slug}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14A8FF] hover:text-[#0B84D1] pt-2"
                 >
-                  Ler artigo completo
+                  {t('Ler artigo completo', 'Read full article')}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
