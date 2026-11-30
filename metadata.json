@@ -1,0 +1,6 @@
+{
+  "name": "Dolphin Viagens, Turismo e Serviços",
+  "description": "Agência de viagens em Maputo especializada em bilhetes aéreos nacionais e internacionais, pacotes turísticos e reservas rápidas ao melhor preço em Moçambique.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

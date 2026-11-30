@@ -1,0 +1,168 @@
+import {ArrowRight, ShieldCheck} from 'lucide-react';
+import {useState} from 'react';
+import {Link} from 'react-router-dom';
+import Breadcrumbs from '../components/Breadcrumbs';
+import DestinationImage from '../components/DestinationImage';
+import QuoteForm, {type QuotePrefill} from '../components/QuoteForm';
+import {INTERNATIONAL_ROUTES, formatMzn} from '../data/travelData';
+import {useSeo} from '../lib/seo';
+
+export default function InternationalFlightsPage() {
+  const [selectedPrefill, setSelectedPrefill] = useState<QuotePrefill>({
+    origin: 'Maputo (MPM)',
+    destination: 'Lisboa (LIS)',
+  });
+
+  useSeo({
+    title: 'Voos Internacionais | Bilhetes e Passagens Aéreas Baratas — Dolphin Viagens',
+    description:
+      'Bilhetes internacionais e voos baratos a partir de Maputo para Lisboa, Joanesburgo, Dubai, Londres, Guangzhou e São Paulo. Cotação rápida e suporte 24h.',
+    canonicalPath: '/voos-internacionais',
+    keywords: [
+      'Bilhetes internacionais',
+      'Passagens aéreas internacionais',
+      'Voos baratos',
+      'Voos Maputo Lisboa',
+      'Voos Maputo Dubai',
+      'Voos Maputo Joanesburgo',
+    ],
+    breadcrumbs: [
+      {name: 'Início', url: '/'},
+      {name: 'Voos Internacionais', url: '/voos-internacionais'},
+    ],
+  });
+
+  return (
+    <main>
+      <section className="bg-[#0B1B2B] text-white py-14 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs
+            dark
+            items={[
+              {name: 'Início', url: '/'},
+              {name: 'Voos Internacionais', url: '/voos-internacionais'},
+            ]}
+          />
+          <div className="max-w-3xl space-y-4">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
+              Voos Internacionais ao Melhor Preço desde Moçambique
+            </h1>
+            <p className="text-base text-slate-300 leading-relaxed">
+              Passagens aéreas internacionais para Europa, Médio Oriente, África Austral, Ásia e Américas com apoio completo em conexões, bagagem e documentação de visto.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 6 Required International Destinations */}
+      <section className="py-16 bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold text-[#428386] mb-1.5">Corredores Intercontinentais</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1B2B]">
+              Destinos Internacionais em Destaque
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {INTERNATIONAL_ROUTES.map((route) => (
+              <article
+                key={route.id}
+                className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col"
+              >
+                <DestinationImage
+                  src={route.image}
+                  alt={`Voos internacionais de Maputo para ${route.destinationCity}, ${route.country}`}
+                  label={`${route.destinationCity}, ${route.country}`}
+                  code={route.destinationCode}
+                  accentColor={route.destinationCode === 'CAN' ? '#428386' : '#14A8FF'}
+                  className="w-full h-52 object-cover"
+                />
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2">
+                    <div className="text-xs text-slate-500">
+                      {route.country} <span aria-hidden="true">·</span> {route.duration}{' '}
+                      <span aria-hidden="true">·</span> {route.baggageIncluded}
+                    </div>
+                    <h3 className="text-xl font-bold text-[#0B1B2B]">
+                      {route.destinationCity} ({route.destinationCode})
+                    </h3>
+                    <p className="text-sm text-slate-600">{route.highlightNote}</p>
+                    <p className="text-xs text-slate-500">
+                      Companhias: {route.airlines.join(' · ')}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-xs text-slate-500">Ida e volta desde</span>
+                      <span className="text-lg font-bold text-[#0B1B2B] tabular-nums">
+                        {formatMzn(route.startingPriceMzn)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <a
+                        href="#cotacao-internacional"
+                        onClick={() =>
+                          setSelectedPrefill({
+                            origin: `${route.originCity} (${route.originCode})`,
+                            destination: `${route.destinationCity} (${route.destinationCode})`,
+                          })
+                        }
+                        className="flex-1 text-center px-4 py-2.5 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                      >
+                        Pedir Cotação
+                      </a>
+                      {route.landingSlug && (
+                        <Link
+                          to={`/lp/${route.landingSlug}`}
+                          className="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-lg border border-slate-200 hover:border-[#428386] text-xs font-semibold text-slate-700 hover:text-[#428386] transition-colors whitespace-nowrap"
+                        >
+                          Detalhes
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Advisory + Quote Form */}
+      <section id="cotacao-internacional" className="py-16 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#428386]">
+              <ShieldCheck className="w-4 h-4" />
+              Consultoria de Trânsito e Vistos
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1B2B]">
+              Viaje para o estrangeiro sem surpresas no check-in
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Antes de emitir o seu bilhete internacional, validamos os requisitos de trânsito aeroportuário (como Reino Unido, Espaço Schengen e Emirados Árabes Unidos), validade mínima de passaporte e seguro de viagem obrigatório.
+            </p>
+            <ul className="space-y-2.5 text-sm text-slate-700 pt-2">
+              <li>· Declarações oficiais de pré-reserva aérea para pedidos de visto</li>
+              <li>· Comparação transparente de escalas curtas vs. tarifas económicas</li>
+              <li>· Emissão corporativa com fatura e recibo em Moçambique</li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-7">
+            <QuoteForm
+              prefill={selectedPrefill}
+              source="voos_internacionais"
+              title="Solicitar Cotação Internacional"
+              subtitle="Receba até 3 alternativas de companhias aéreas para as suas datas."
+            />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
