@@ -61,8 +61,8 @@ export default function Footer() {
             </p>
             <p className="text-sm text-slate-400 leading-relaxed">
               {t(
-                'Agência de viagens em Maputo especializada em bilhetes aéreos nacionais e internacionais, pacotes turísticos e gestão de viagens corporativas.',
-                'Maputo travel agency specializing in domestic and international flight tickets, tour packages, and corporate travel management.',
+                'Agência de viagens acreditada pela IATA em Maputo, especializada em bilhetes aéreos nacionais e internacionais, pacotes turísticos e gestão corporativa.',
+                'IATA-accredited travel agency in Maputo specializing in domestic and international flight tickets, tour packages, and corporate travel management.',
               )}
             </p>
             <div className="space-y-2 text-sm">

@@ -78,6 +78,11 @@ export function useSeo(config: SeoConfig): void {
         '@context': 'https://schema.org',
         '@type': ['TravelAgency', 'LocalBusiness'],
         name: 'Dolphin Viagens, Turismo e Serviços',
+        foundingDate: '2010',
+        memberOf: {
+          '@type': 'Organization',
+          name: 'IATA (International Air Transport Association)',
+        },
         url: origin,
         logo: `${origin}/assets/aistudio/dolphin-logo-transparente_2914a623.png`,
         telephone: '+258 844418992',

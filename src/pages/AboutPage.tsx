@@ -15,8 +15,8 @@ export default function AboutPage() {
       'About Us | Dolphin Viagens, Turismo e Serviços — Travel Agency in Maputo',
     ),
     description: t(
-      'Fundada em 2010 e sediada em Maputo, a Dolphin Travel (Dolphin Viagens, Turismo e Serviços) oferece bilhetes aéreos e roteiros completos com mais de 15 anos de experiência.',
-      'Founded in 2010 and headquartered in Maputo, Dolphin Travel (Dolphin Viagens, Turismo e Serviços) delivers flight ticketing and complete itineraries with 15+ years of experience.',
+      'Fundada em 2010 e acreditada pela IATA, a Dolphin Travel (Dolphin Viagens, Turismo e Serviços) oferece bilhetes aéreos e roteiros completos em Maputo com 15+ anos de experiência.',
+      'Founded in 2010 and IATA accredited, Dolphin Travel (Dolphin Viagens, Turismo e Serviços) delivers flight ticketing and complete itineraries in Maputo with 15+ years of experience.',
     ),
     canonicalPath: '/sobre-nos',
     breadcrumbs: [
@@ -26,6 +26,14 @@ export default function AboutPage() {
   });
 
   const certifications = [
+    {
+      code: 'IATA ACCREDITED',
+      title: t('Agência de Viagens Acreditada IATA', 'IATA Accredited Travel Agency'),
+      detail: t(
+        'Emissão oficial e direta de bilhetes aéreos internacionais em conformidade com os padrões globais da aviação.',
+        'Direct official issuance of international airline tickets in compliance with global aviation standards.',
+      ),
+    },
     {
       code: 'ALVARÁ MICT',
       title: t('Licenciada pelo Ministério da Cultura e Turismo', 'Licensed by the Ministry of Culture & Tourism'),
@@ -37,14 +45,12 @@ export default function AboutPage() {
       detail: t('Emissão em tempo real em sistemas globais Amadeus e Galileo.', 'Real-time ticketing via Amadeus and Galileo GDS systems.'),
     },
     {
-      code: 'SUPORTE 24/7',
-      title: t('Assistência Contínua ao Passageiro', '24/7 Passenger Assistance'),
-      detail: t('Acompanhamento de alterações operacionais, escalas e emergências.', 'Continuous support for schedule changes, connections, and emergencies.'),
-    },
-    {
-      code: 'CORP TRAVEL',
-      title: t('Gestão de Contas Empresariais e ONGs', 'Corporate & NGO Account Management'),
-      detail: t('Relatórios mensais de despesas aéreas e faturação institucional.', 'Monthly travel spend reports and institutional invoicing.'),
+      code: 'CORP & 24/7',
+      title: t('Gestão Empresarial e Apoio 24/7', 'Corporate Travel & 24/7 Support'),
+      detail: t(
+        'Faturação institucional para empresas e ONGs com assistência contínua em remarcações e emergências.',
+        'Institutional invoicing for companies and NGOs with continuous rebooking and emergency support.',
+      ),
     },
   ];
 
@@ -88,8 +94,8 @@ export default function AboutPage() {
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               {t(
-                'A Dolphin Travel é uma agência de viagens moçambicana fundada em 2010, especializada em criar experiências únicas e memoráveis para nossos clientes.',
-                'Dolphin Travel is a Mozambican travel agency founded in 2010, specialized in creating unique and memorable experiences for our clients.',
+                'A Dolphin Travel é uma agência de viagens moçambicana acreditada pela IATA, fundada em 2010, especializada em criar experiências únicas e memoráveis para nossos clientes.',
+                'Dolphin Travel is an IATA-accredited Mozambican travel agency founded in 2010, specialized in creating unique and memorable experiences for our clients.',
               )}
             </p>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">

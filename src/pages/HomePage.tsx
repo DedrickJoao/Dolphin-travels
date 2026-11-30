@@ -57,10 +57,10 @@ export default function HomePage({onOpenQuoteModal}: HomePageProps) {
     },
     {
       index: '02',
-      title: t('Emissão rápida', 'Fast ticketing'),
+      title: t('Emissão rápida IATA', 'Fast IATA ticketing'),
       description: t(
-        'Comparação direta no sistema GDS e emissão imediata do bilhete eletrónico com confirmação enviada por e-mail e WhatsApp.',
-        'Direct GDS fare comparison and instant e-ticket issuance with confirmation delivered by email and WhatsApp.',
+        'Agência acreditada pela IATA com comparação direta no sistema GDS e emissão imediata do bilhete eletrónico por e-mail e WhatsApp.',
+        'IATA-accredited agency offering direct GDS fare comparison and instant e-ticket issuance via email and WhatsApp.',
       ),
       icon: Clock,
     },
@@ -109,7 +109,10 @@ export default function HomePage({onOpenQuoteModal}: HomePageProps) {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24 space-y-10">
           <div className="max-w-3xl space-y-5">
             <p className="text-xs sm:text-sm font-semibold text-[#14A8FF] tracking-wide">
-              {t('Descubra Moçambique e o Mundo com a Dolphin · Maputo', 'Discover Mozambique and the World with Dolphin · Maputo')}
+              {t(
+                'Agência Acreditada IATA · Descubra Moçambique e o Mundo com a Dolphin',
+                'IATA Accredited Agency · Discover Mozambique and the World with Dolphin',
+              )}
             </p>
             <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-bold leading-[1.12] tracking-tight text-white">
               {t(
