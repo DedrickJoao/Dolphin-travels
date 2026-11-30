@@ -151,7 +151,7 @@ export default function QuoteForm({
       className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-5"
       noValidate
     >
-      <div>
+      <div className={onSuccessClose ? 'pr-10' : undefined}>
         <h3 className="text-xl font-bold text-[#0B1B2B]">
           {title || t('Pedir Cotação Personalizada', 'Request Personalized Quote')}
         </h3>
@@ -223,11 +223,11 @@ export default function QuoteForm({
               id={`q-pax-${source}`}
               value={passengers}
               onChange={(e) => setPassengers(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm text-[#0B1B2B] bg-white focus:outline-none focus:border-[#14A8FF]"
+              className="w-full min-w-0 px-2.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm text-[#0B1B2B] bg-white focus:outline-none focus:border-[#14A8FF]"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <option key={n} value={n}>
-                  {n} {n === 1 ? t('Passageiro', 'Passenger') : t('Passageiros', 'Passengers')}
+                  {n} Pax
                 </option>
               ))}
             </select>
@@ -235,7 +235,7 @@ export default function QuoteForm({
               aria-label={t('Classe da cabine', 'Cabin class')}
               value={cabinClass}
               onChange={(e) => setCabinClass(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm text-[#0B1B2B] bg-white focus:outline-none focus:border-[#14A8FF]"
+              className="w-full min-w-0 px-2.5 py-2.5 rounded-lg border border-slate-300 text-xs sm:text-sm text-[#0B1B2B] bg-white focus:outline-none focus:border-[#14A8FF]"
             >
               <option value="Económica">{t('Económica', 'Economy')}</option>
               <option value="Económica Premium">Premium</option>
@@ -340,13 +340,13 @@ export default function QuoteForm({
         </p>
       )}
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+          className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#14A8FF] hover:bg-[#0B84D1] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
         >
-          <Send className="w-4 h-4" />
+          <Send className="w-4 h-4 shrink-0" />
           {submitting
             ? t('A enviar pedido...', 'Sending request...')
             : t('Receber Cotação Gratuita', 'Get Free Quote')}
@@ -363,7 +363,7 @@ export default function QuoteForm({
           onClick={() => trackEvent('whatsapp_click', {source})}
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#14A8FF] text-[#14A8FF] hover:bg-[#14A8FF] hover:text-white text-sm font-semibold transition-colors whitespace-nowrap"
         >
-          <MessageCircle className="w-4 h-4" />
+          <MessageCircle className="w-4 h-4 shrink-0" />
           {t('Cotar no WhatsApp', 'Quote via WhatsApp')}
         </a>
       </div>

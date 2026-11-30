@@ -1,5 +1,5 @@
 import {MessageCircle, Phone, X} from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import {CONTACT_INFO, buildWhatsAppUrl} from '../data/travelData';
 import {useLanguage} from '../lib/i18n';
 import {trackEvent} from '../lib/tracking';
@@ -17,44 +17,17 @@ export default function FloatingConversion({
   prefill,
 }: FloatingConversionProps) {
   const {t} = useLanguage();
-  const [leadPopupOpen, setLeadPopupOpen] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (sessionStorage.getItem('dolphin_lead_popup_dismissed') === '1') return;
-
-    let scrolledEnough = false;
-    let dwellReached = false;
-
-    const tryOpen = () => {
-      if (scrolledEnough && dwellReached && !quoteModalOpen) {
-        setLeadPopupOpen(true);
+    if (!quoteModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseQuoteModal();
       }
     };
-
-    const onScroll = () => {
-      if (window.scrollY > 420) {
-        scrolledEnough = true;
-        tryOpen();
-      }
-    };
-
-    const timer = window.setTimeout(() => {
-      dwellReached = true;
-      tryOpen();
-    }, 18000);
-
-    window.addEventListener('scroll', onScroll, {passive: true});
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [quoteModalOpen]);
-
-  function dismissLeadPopup() {
-    setLeadPopupOpen(false);
-    sessionStorage.setItem('dolphin_lead_popup_dismissed', '1');
-  }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [quoteModalOpen, onCloseQuoteModal]);
 
   return (
     <>
@@ -87,15 +60,20 @@ export default function FloatingConversion({
         </a>
       </div>
 
-      {/* Explicit Quote Modal */}
+      {/* Explicit Quote Modal — opens only when the user requests a quote */}
       {quoteModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#0B1B2B]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#0B1B2B]/65 backdrop-blur-xs flex items-start sm:items-center justify-center p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label={t('Solicitar cotação de voo ou pacote', 'Request flight or package quote')}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              onCloseQuoteModal();
+            }
+          }}
         >
-          <div className="relative w-full max-w-2xl my-8">
+          <div className="relative w-full max-w-2xl my-4 sm:my-8">
             <button
               type="button"
               onClick={onCloseQuoteModal}
@@ -108,53 +86,6 @@ export default function FloatingConversion({
               prefill={prefill}
               source="quote_modal"
               onSuccessClose={onCloseQuoteModal}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Dwell + Scroll Lead Capture Popup */}
-      {leadPopupOpen && !quoteModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#0B1B2B]/60 backdrop-blur-xs flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('Oferta de cotação prioritária', 'Priority quote offer')}
-        >
-          <div className="relative w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-4">
-            <button
-              type="button"
-              onClick={dismissLeadPopup}
-              aria-label={t('Fechar oferta', 'Close offer')}
-              className="absolute right-4 top-4 w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:text-[#0B1B2B] flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="space-y-2 pr-8">
-              <p className="text-xs font-semibold text-[#14A8FF]">
-                {t('Atendimento Prioritário · Maputo e Todo o Mundo', 'Priority Service · Maputo & Worldwide')}
-              </p>
-              <h3 className="text-xl font-bold text-[#0B1B2B]">
-                {t(
-                  'Quer comparar tarifas ocultas antes de comprar o seu bilhete?',
-                  'Want to compare unpublished fares before buying your ticket?',
-                )}
-              </h3>
-              <p className="text-sm text-slate-600">
-                {t(
-                  'Os nossos consultores pesquisam múltiplas companhias aéreas e enviam a melhor tarifa garantida em menos de 15 minutos.',
-                  'Our consultants search multiple airlines and send the best guaranteed fare in under 15 minutes.',
-                )}
-              </p>
-            </div>
-
-            <QuoteForm
-              compact
-              source="lead_capture_popup"
-              title={t('Receber Cotação Comparativa', 'Receive Comparative Quote')}
-              subtitle={t('Sem compromisso e com bloqueio temporário de tarifa.', 'No obligation with temporary fare hold.')}
-              onSuccessClose={dismissLeadPopup}
             />
           </div>
         </div>
